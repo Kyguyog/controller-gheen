@@ -137,8 +137,8 @@ if (flashstorage.get("lock") == "1;") {
     modeLED(0)
 }
 let xPos1 = 90
-let yPosM = 90
-let yPosS = 90
+let yPosM = 30
+let yPosS = 120
 basic.forever(function () {
     if (pins.analogReadPin(AnalogReadWritePin.P1) <= 470 || pins.analogReadPin(AnalogReadWritePin.P1) >= 550) {
         rawX = pins.analogReadPin(AnalogReadWritePin.P1)
@@ -156,16 +156,19 @@ basic.forever(function () {
     if (rawX != -1) {
         if (currentServo == 2) {
             xPos1 += Math.map(rawX, 0, 1023, -7, 7)
-            basic.pause(50)
+            basic.pause(25)
         }
     }
     if (rawY != -1) {
         if (currentServo == 0) {
             yPosM += Math.map(rawY, 0, 1023, -7, 7) * -1
-            basic.pause(50)
+            basic.pause(25)
         } else if (currentServo == 1) {
             yPosS += Math.map(rawY, 0, 1023, -7, 7)
-            basic.pause(50)
+            basic.pause(25)
         }
     }
+    xPos1 = Math.constrain(xPos1, 0, 180)
+    yPosM = Math.constrain(yPosM, 0, 180)
+    yPosS = Math.constrain(yPosS, 0, 180)
 })
