@@ -23,6 +23,14 @@ function modeLED (num: number) {
             # . # . #
             # # . . .
             `)
+    } else if (num == 3) {
+        basic.showLeds(`
+            . . # # .
+            . # . . .
+            . # . . .
+            . # . . .
+            . . # # .
+            `)
     } else if (num == -1) {
         basic.showLeds(`
             . . # . .
@@ -108,6 +116,10 @@ joystickbit.onButtonEvent(joystickbit.JoystickBitPin.P13, joystickbit.ButtonType
             servoChanged = 1
             currentServo = 2
             modeLED(2)
+        } else if (false) {
+            servoChanged = 1
+            currentServo = 3
+            modeLED(3)
         } else if (currentServo == 2) {
             servoChanged = 1
             currentServo = 0
@@ -139,6 +151,7 @@ if (flashstorage.get("lock") == "1;") {
 let xPos1 = 90
 let yPosM = 30
 let yPosS = 120
+let yPosC = 180
 basic.forever(function () {
     if (pins.analogReadPin(AnalogReadWritePin.P1) <= 470 || pins.analogReadPin(AnalogReadWritePin.P1) >= 550) {
         rawX = pins.analogReadPin(AnalogReadWritePin.P1)
@@ -153,22 +166,24 @@ basic.forever(function () {
     radio.sendValue("U&D1", yPosM)
     radio.sendValue("U&D2", yPosS)
     radio.sendValue("L&R", xPos1)
+    radio.sendValue("clawPos", yPosC)
     if (rawX != -1) {
         if (currentServo == 2) {
-            xPos1 += Math.map(rawX, 0, 1023, -7, 7)
-            basic.pause(25)
+            xPos1 += Math.map(rawX, 0, 1023, -3, 3)
         }
     }
     if (rawY != -1) {
         if (currentServo == 0) {
-            yPosM += Math.map(rawY, 0, 1023, -7, 7) * -1
-            basic.pause(25)
+            yPosM += Math.map(rawY, 0, 1023, -3, 3) * -1
         } else if (currentServo == 1) {
-            yPosS += Math.map(rawY, 0, 1023, -7, 7)
-            basic.pause(25)
+            yPosS += Math.map(rawY, 0, 1023, -3, 3)
+        } else if (currentServo == 3) {
+            yPosC += Math.map(rawY, 0, 1023, -3, 3)
         }
     }
     xPos1 = Math.constrain(xPos1, 0, 180)
     yPosM = Math.constrain(yPosM, 0, 180)
     yPosS = Math.constrain(yPosS, 0, 180)
+    yPosC = Math.constrain(yPosC, 0, 180)
+    basic.pause(40)
 })
