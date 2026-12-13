@@ -115,9 +115,8 @@ joystickbit.onButtonEvent(joystickbit.JoystickBitPin.P13, joystickbit.ButtonType
         }
     }
 })
-let LR = 0
-let UD2 = 0
-let UD1 = 0
+let rawY = 0
+let rawX = 0
 let servoChanged = 0
 let dHoldStart = 0
 let currentServo = 0
@@ -137,20 +136,36 @@ if (flashstorage.get("lock") == "1;") {
     currentServo = 0
     modeLED(0)
 }
-serial.writeLine(flashstorage.get("lock"))
+let xPos1 = 90
+let yPosM = 90
+let yPosS = 90
 basic.forever(function () {
-    if (servoChanged == 1) {
-        pauseUntil(() => pins.analogReadPin(AnalogReadWritePin.P1) <= 530 && pins.analogReadPin(AnalogReadWritePin.P1) >= 500 && (pins.analogReadPin(AnalogReadWritePin.P2) <= 530 && pins.analogReadPin(AnalogReadWritePin.P2) >= 500))
-        servoChanged = 0
+    if (pins.analogReadPin(AnalogReadWritePin.P1) <= 470 || pins.analogReadPin(AnalogReadWritePin.P1) >= 550) {
+        rawX = pins.analogReadPin(AnalogReadWritePin.P1)
+    } else {
+        rawX = -1
     }
-    if (convertToText(currentServo) == "0") {
-        UD1 = Math.map(pins.analogReadPin(AnalogReadWritePin.P2), 0, 1023, 120, 0)
-        radio.sendValue("U&D1", UD1)
-    } else if (convertToText(currentServo) == "1") {
-        UD2 = Math.map(pins.analogReadPin(AnalogReadWritePin.P2), 0, 1023, 60, 180)
-        radio.sendValue("U&D2", UD2)
-    } else if (convertToText(currentServo) == "2") {
-        LR = Math.map(pins.analogReadPin(AnalogReadWritePin.P1), 0, 1023, 0, 180)
-        radio.sendValue("L&R", LR)
+    if (pins.analogReadPin(AnalogReadWritePin.P2) <= 470 || pins.analogReadPin(AnalogReadWritePin.P2) >= 550) {
+        rawY = pins.analogReadPin(AnalogReadWritePin.P2)
+    } else {
+        rawY = -1
+    }
+    radio.sendValue("U&D1", yPosM)
+    radio.sendValue("U&D2", yPosS)
+    radio.sendValue("L&R", xPos1)
+    if (rawX != -1) {
+        if (currentServo == 2) {
+            xPos1 += Math.map(rawX, 0, 1023, -7, 7)
+            basic.pause(50)
+        }
+    }
+    if (rawY != -1) {
+        if (currentServo == 0) {
+            yPosM += Math.map(rawY, 0, 1023, -7, 7) * -1
+            basic.pause(50)
+        } else if (currentServo == 1) {
+            yPosS += Math.map(rawY, 0, 1023, -7, 7)
+            basic.pause(50)
+        }
     }
 })
